@@ -1,8 +1,8 @@
 Fork of MetaMask's of [eth-json-rpc-middleware](https://github.com/MetaMask/eth-json-rpc-middleware/)
 
-# eth-json-rpc-middleware
+# BTCE-json-rpc-middleware
 
-Ethereum-related middleware for [`json-rpc-engine`](https://github.com/MetaMask/json-rpc-engine).
+Bitcoin Efficien middleware for [`json-rpc-engine`](https://github.com/MetaMask/json-rpc-engine).
 
 See tests for usage details.
 
