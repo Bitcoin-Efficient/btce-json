@@ -38,7 +38,7 @@
     "pify": "^5.0.0"
   },
   "devDependencies": {
-    "@metamask/eslint-config": "5.0.0",
+    "@metamask/eslint-config": "6.0.0",
     "@types/btoa": "1.2.3",
     "@types/clone": "2.1.0",
     "@types/eth-sig-util": "2.1.0",
