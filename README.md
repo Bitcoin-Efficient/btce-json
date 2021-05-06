@@ -1,4 +1,4 @@
-Fork of MetaMask's of [eth-json-rpc-middleware](https://github.com/MetaMask/eth-json-rpc-middleware/)
+*A Fork of MetaMask's of [eth-json-rpc-middleware](https://github.com/MetaMask/eth-json-rpc-middleware/)*
 
 # BTCE-json-rpc-middleware
 
