@@ -41,7 +41,7 @@
     "@metamask/eslint-config": "7.0.1",
     "@types/btoa": "1.2.3",
     "@types/clone": "2.1.1",
-    "@types/eth-sig-util": "2.1.0",
+    "@types/eth-sig-util": "2.1.1",
     "@types/json-stable-stringify": "1.0.33",
     "@types/node": "14.14.36",
     "@types/pify": "5.0.1",
