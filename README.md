@@ -2,7 +2,7 @@
 
 # BTCE-json-rpc-middleware
 
-Bitcoin Efficien middleware for [`json-rpc-engine`](https://github.com/MetaMask/json-rpc-engine).
+Bitcoin Efficient middleware for [`json-rpc-engine`](https://github.com/MetaMask/json-rpc-engine).
 
 See tests for usage details.
 
