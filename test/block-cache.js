@@ -1,6 +1,6 @@
 const test = require('tape');
 const { JsonRpcEngine } = require('json-rpc-engine');
-const { PollingBlockTracker } = require('eth-block-tracker');
+const { PollingBlockTracker } = require('btce-block-tracker');
 const GanacheCore = require('ganache-core');
 const pify = require('pify');
 const { createBlockCacheMiddleware } = require('../dist');
@@ -15,7 +15,7 @@ const createHitTrackerMiddleware = require('./util/createHitTrackerMiddleware');
 cacheTest(
   'getBalance + undefined blockTag',
   {
-    method: 'eth_getBalance',
+    method: 'btce_getBalance',
     params: ['0x1234'],
   },
   true,
@@ -24,7 +24,7 @@ cacheTest(
 cacheTest(
   'getBalance + latest blockTag',
   {
-    method: 'eth_getBalance',
+    method: 'btce_getBalance',
     params: ['0x1234', 'latest'],
   },
   true,
@@ -33,7 +33,7 @@ cacheTest(
 cacheTest(
   'getBalance + pending blockTag',
   {
-    method: 'eth_getBalance',
+    method: 'btce_getBalance',
     params: ['0x1234', 'pending'],
   },
   false,
@@ -46,11 +46,11 @@ cacheTest(
   'getBlockForNumber for latest then block 0',
   [
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['latest'],
     },
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['0x0'],
     },
   ],
@@ -61,11 +61,11 @@ cacheTest(
   'getBlockForNumber for latest then block 1',
   [
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['latest'],
     },
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['0x1'],
     },
   ],
@@ -76,11 +76,11 @@ cacheTest(
   'getBlockForNumber for 0 then block 1',
   [
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['0x0'],
     },
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['0x1'],
     },
   ],
@@ -91,11 +91,11 @@ cacheTest(
   'getBlockForNumber for block 0',
   [
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['0x0'],
     },
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['0x0'],
     },
   ],
@@ -106,11 +106,11 @@ cacheTest(
   'getBlockForNumber for block 1',
   [
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['0x1'],
     },
     {
-      method: 'eth_getBlockByNumber',
+      method: 'btce_getBlockByNumber',
       params: ['0x1'],
     },
   ],
@@ -123,11 +123,11 @@ cacheTest(
   'getStorageAt for same block should cache',
   [
     {
-      method: 'eth_getStorageAt',
+      method: 'btce_getStorageAt',
       params: ['0x295a70b2de5e3953354a6a8344e616ed314d7251', '0x0', '0x1234'],
     },
     {
-      method: 'eth_getStorageAt',
+      method: 'btce_getStorageAt',
       params: ['0x295a70b2de5e3953354a6a8344e616ed314d7251', '0x0', '0x1234'],
     },
   ],
@@ -138,11 +138,11 @@ cacheTest(
   'getStorageAt for different block should not cache',
   [
     {
-      method: 'eth_getStorageAt',
+      method: 'btce_getStorageAt',
       params: ['0x295a70b2de5e3953354a6a8344e616ed314d7251', '0x0', '0x1234'],
     },
     {
-      method: 'eth_getStorageAt',
+      method: 'btce_getStorageAt',
       params: ['0x295a70b2de5e3953354a6a8344e616ed314d7251', '0x0', '0x4321'],
     },
   ],
