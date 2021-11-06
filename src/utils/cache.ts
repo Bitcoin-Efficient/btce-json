@@ -72,7 +72,7 @@ export function paramsWithoutBlockTag(payload: Payload): string[] {
   }
 
   // eth_getBlockByNumber has the block tag first, then the optional includeTx? param
-  if (payload.method === 'eth_getBlockByNumber') {
+  if (payload.method === 'btce_getBlockByNumber') {
     return payload.params.slice(1);
   }
   return payload.params.slice(0, index);
@@ -81,16 +81,16 @@ export function paramsWithoutBlockTag(payload: Payload): string[] {
 export function blockTagParamIndex(payload: Payload): number | undefined {
   switch (payload.method) {
     // blockTag is at index 2
-    case 'eth_getStorageAt':
+    case 'btce_getStorageAt':
       return 2;
     // blockTag is at index 1
-    case 'eth_getBalance':
-    case 'eth_getCode':
-    case 'eth_getTransactionCount':
-    case 'eth_call':
+    case 'btce_getBalance':
+    case 'btce_getCode':
+    case 'btce_getTransactionCount':
+    case 'btce_call':
       return 1;
     // blockTag is at index 0
-    case 'eth_getBlockByNumber':
+    case 'btce_getBlockByNumber':
       return 0;
     // there is no blockTag
     default:
