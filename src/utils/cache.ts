@@ -103,42 +103,42 @@ export function cacheTypeForPayload(payload: Payload): string {
     // cache permanently
     case 'web3_clientVersion':
     case 'web3_sha3':
-    case 'eth_protocolVersion':
-    case 'eth_getBlockTransactionCountByHash':
-    case 'eth_getUncleCountByBlockHash':
-    case 'eth_getCode':
-    case 'eth_getBlockByHash':
-    case 'eth_getTransactionByHash':
-    case 'eth_getTransactionByBlockHashAndIndex':
-    case 'eth_getTransactionReceipt':
-    case 'eth_getUncleByBlockHashAndIndex':
-    case 'eth_getCompilers':
-    case 'eth_compileLLL':
-    case 'eth_compileSolidity':
-    case 'eth_compileSerpent':
+    case 'btce_protocolVersion':
+    case 'btce_getBlockTransactionCountByHash':
+    case 'btce_getUncleCountByBlockHash':
+    case 'btce_getCode':
+    case 'btce_getBlockByHash':
+    case 'btce_getTransactionByHash':
+    case 'btce_getTransactionByBlockHashAndIndex':
+    case 'btce_getTransactionReceipt':
+    case 'btce_getUncleByBlockHashAndIndex':
+    case 'btce_getCompilers':
+    case 'btce_compileLLL':
+    case 'btce_compileSolidity':
+    case 'btce_compileSerpent':
     case 'shh_version':
     case 'test_permaCache':
       return 'perma';
 
     // cache until fork
-    case 'eth_getBlockByNumber':
-    case 'eth_getBlockTransactionCountByNumber':
-    case 'eth_getUncleCountByBlockNumber':
-    case 'eth_getTransactionByBlockNumberAndIndex':
-    case 'eth_getUncleByBlockNumberAndIndex':
+    case 'btce_getBlockByNumber':
+    case 'btce_getBlockTransactionCountByNumber':
+    case 'btce_getUncleCountByBlockNumber':
+    case 'btce_getTransactionByBlockNumberAndIndex':
+    case 'btce_getUncleByBlockNumberAndIndex':
     case 'test_forkCache':
       return 'fork';
 
     // cache for block
-    case 'eth_gasPrice':
-    case 'eth_blockNumber':
-    case 'eth_getBalance':
-    case 'eth_getStorageAt':
-    case 'eth_getTransactionCount':
-    case 'eth_call':
-    case 'eth_estimateGas':
-    case 'eth_getFilterLogs':
-    case 'eth_getLogs':
+    case 'btce_gasPrice':
+    case 'btce_blockNumber':
+    case 'btce_getBalance':
+    case 'btce_getStorageAt':
+    case 'btce_getTransactionCount':
+    case 'btce_call':
+    case 'btce_estimateGas':
+    case 'btce_getFilterLogs':
+    case 'btce_getLogs':
     case 'test_blockCache':
       return 'block';
 
