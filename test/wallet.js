@@ -50,6 +50,29 @@ test('wallet - named sendtoaddress handler', async (t) => {
   t.end();
 });
 
+test('wallet - explicit getAddressesByLabel handler takes precedence', async (t) => {
+  const engine = new JsonRpcEngine();
+  engine.push(
+    createWalletMiddleware({
+      getAccounts: async () => ['fallback'],
+      getAddressesByLabel: async (req) => {
+        t.deepEqual(req.params, ['mining']);
+        return ['btce1qexplicit'];
+      },
+    }),
+  );
+
+  const response = await pify(engine.handle).call(engine, {
+    id: 4,
+    jsonrpc: '2.0',
+    method: 'getaddressesbylabel',
+    params: ['mining'],
+  });
+
+  t.deepEqual(response.result, ['btce1qexplicit']);
+  t.end();
+});
+
 test('wallet - unsupported method', async (t) => {
   const engine = new JsonRpcEngine();
   engine.push(createWalletMiddleware());

@@ -51,7 +51,7 @@ export function createWalletMiddleware({
     ...handlers,
   };
 
-  if (getAccounts) {
+  if (getAccounts && !getAddressesByLabel) {
     methodHandlers.getaddressesbylabel = async (req) => getAccounts(req);
   }
 

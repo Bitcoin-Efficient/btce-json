@@ -82,7 +82,7 @@ export function createRetryOnEmptyMiddleware({
           (provider as SafeEventEmitterProvider).sendAsync,
         ).call(provider, childRequest);
         // verify result
-        if (emptyValues.includes(attemptResponse as any)) {
+        if (emptyValues.includes(attemptResponse.result as any)) {
           throw new Error(
             `RetryOnEmptyMiddleware - empty response "${JSON.stringify(
               attemptResponse,
@@ -95,7 +95,7 @@ export function createRetryOnEmptyMiddleware({
     // copy child response onto original response
     res.result = childResponse.result;
     res.error = childResponse.error;
-    return next();
+    return undefined;
   });
 }
 
