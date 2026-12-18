@@ -1,9 +1,9 @@
 import { JsonRpcEngine, JsonRpcMiddleware } from 'json-rpc-engine';
-import { SafeEventEmitterProvider, Block } from './utils/cache';
+import { SafeEventEmitterProvider, Block, RpcParams } from './utils/cache';
 import { providerFromEngine } from './providerFromEngine';
 
 export function providerFromMiddleware(
-  middleware: JsonRpcMiddleware<string[], Block>,
+  middleware: JsonRpcMiddleware<RpcParams, Block>,
 ): SafeEventEmitterProvider {
   const engine: JsonRpcEngine = new JsonRpcEngine();
   engine.push(middleware);

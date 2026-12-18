@@ -1,6 +1,5 @@
-import { createAsyncMiddleware, JsonRpcMiddleware } from 'json-rpc-engine';
-import { EthereumRpcError, ethErrors } from 'eth-rpc-errors';
-import { Payload, Block } from './utils/cache';
+import { createAsyncMiddleware, JsonRpcMiddleware, PendingJsonRpcResponse } from 'json-rpc-engine';
+import { Payload, RpcParams } from './utils/cache';
 
 /* eslint-disable node/global-require,@typescript-eslint/no-require-imports */
 const fetch = global.fetch || require('node-fetch');
@@ -26,106 +25,134 @@ interface Request {
   headers: Record<string, string>;
   body: string;
 }
-interface FetchConfig {
+export interface RpcError {
+  code: number;
+  message: string;
+  data?: unknown;
+}
+
+export interface RpcResponse {
+  jsonrpc?: string;
+  id?: string | number | null;
+  result?: unknown;
+  error?: RpcError;
+}
+
+export interface FetchConfig {
   fetchUrl: string;
   fetchParams: Request;
 }
-interface FetchMiddlewareOptions {
+export interface FetchMiddlewareOptions {
   rpcUrl: string;
   originHttpHeaderKey?: string;
+  username?: string;
+  password?: string;
+  headers?: Record<string, string>;
+  maxAttempts?: number;
+  retryIntervalMs?: number;
 }
 
-interface FetchMiddlewareFromReqOptions extends FetchMiddlewareOptions {
+export interface FetchMiddlewareFromReqOptions extends FetchMiddlewareOptions {
   req: PayloadwithOrgin;
 }
 
 export function createFetchMiddleware({
   rpcUrl,
   originHttpHeaderKey,
-}: FetchMiddlewareOptions): JsonRpcMiddleware<string[], Block> {
+  username,
+  password,
+  headers,
+  maxAttempts = 5,
+  retryIntervalMs = 1000,
+}: FetchMiddlewareOptions): JsonRpcMiddleware<RpcParams, unknown> {
   return createAsyncMiddleware(async (req, res, _next) => {
     const { fetchUrl, fetchParams } = createFetchConfigFromReq({
       req,
       rpcUrl,
       originHttpHeaderKey,
+      username,
+      password,
+      headers,
     });
 
     // attempt request multiple times
-    const maxAttempts = 5;
-    const retryInterval = 1000;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       try {
         const fetchRes: Response = await fetch(fetchUrl, fetchParams);
-        // check for http errrors
-        checkForHttpErrors(fetchRes);
         // parse response body
         const rawBody: string = await fetchRes.text();
-        let fetchBody: Record<string, Block>;
+        let fetchBody: RpcResponse;
         try {
           fetchBody = JSON.parse(rawBody);
         } catch (_) {
-          throw new Error(
-            `FetchMiddleware - failed to parse response body: "${rawBody}"`,
-          );
+          if (fetchRes.status >= 200 && fetchRes.status < 300) {
+            throw new Error(
+              `FetchMiddleware - failed to parse response body: "${rawBody}"`,
+            );
+          }
+          fetchBody = { error: createHttpError(fetchRes.status, rawBody) };
         }
-        const result: Block = parseResponse(fetchRes, fetchBody);
-        // set result and exit retry loop
-        res.result = result;
+        parseResponse(fetchRes, fetchBody, res);
         return;
       } catch (err) {
-        const errMsg: string = err.toString();
-        const isRetriable: boolean = RETRIABLE_ERRORS.some((phrase) => errMsg.includes(phrase));
+        const errMsg: string =
+          err instanceof Error ? err.message : String(err);
+        const isRetriable: boolean = RETRIABLE_ERRORS.some((phrase) =>
+          errMsg.includes(phrase),
+        );
         // re-throw error if not retriable
         if (!isRetriable) {
           throw err;
         }
       }
       // delay before retrying
-      await timeout(retryInterval);
+      await timeout(retryIntervalMs);
     }
   });
 }
 
-function checkForHttpErrors(fetchRes: Response): void {
-  // check for errors
-  switch (fetchRes.status) {
+function createHttpError(status: number, body: string): RpcError {
+  switch (status) {
+    case 401:
+    case 403:
+      return { code: -32600, message: 'BTCE RPC authentication failed', data: body };
     case 405:
-      throw ethErrors.rpc.methodNotFound();
-
-    case 418:
-      throw createRatelimitError();
-
-    case 503:
+      return { code: -32601, message: 'BTCE RPC method not found', data: body };
+    case 429:
+      return { code: -32005, message: 'BTCE RPC rate limit exceeded', data: body };
+    case 408:
     case 504:
-      throw createTimeoutError();
-
+      return { code: -32000, message: 'BTCE RPC timeout', data: body };
+    case 503:
+      return { code: -32000, message: 'BTCE RPC unavailable', data: body };
     default:
-      break;
+      return { code: -32603, message: `BTCE RPC HTTP error ${status}`, data: body };
   }
 }
 
-function parseResponse(fetchRes: Response, body: Record<string, Block>): Block {
-  // check for error code
-  if (fetchRes.status !== 200) {
-    throw ethErrors.rpc.internal({
-      message: `Non-200 status code: '${fetchRes.status}'`,
-      data: body,
-    });
-  }
-  // check for rpc error
+export function parseResponse(
+  fetchRes: Response,
+  body: RpcResponse,
+  res: PendingJsonRpcResponse<unknown>,
+): void {
   if (body.error) {
-    throw ethErrors.rpc.internal({
-      data: body.error,
-    });
+    res.error = body.error;
+    return;
   }
-  // return successful result
-  return body.result;
+  if (fetchRes.status < 200 || fetchRes.status >= 300) {
+    res.error = createHttpError(fetchRes.status, JSON.stringify(body));
+    return;
+  }
+  res.result = body.result;
 }
 
 export function createFetchConfigFromReq({
   req,
   rpcUrl,
   originHttpHeaderKey,
+  username,
+  password,
+  headers,
 }: FetchMiddlewareFromReqOptions): FetchConfig {
   const parsedUrl: URL = new URL(rpcUrl);
   const fetchUrl: string = normalizeUrlFromParsed(parsedUrl);
@@ -151,13 +178,16 @@ export function createFetchConfigFromReq({
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
+      ...(headers ?? {}),
     },
     body: serializedPayload,
   };
 
   // encoded auth details as header (not allowed in fetch url)
-  if (parsedUrl.username && parsedUrl.password) {
-    const authString = `${parsedUrl.username}:${parsedUrl.password}`;
+  const authUsername = username ?? parsedUrl.username;
+  const authPassword = password ?? parsedUrl.password;
+  if (authUsername && authPassword) {
+    const authString = `${authUsername}:${authPassword}`;
     const encodedAuth = btoa(authString);
     fetchParams.headers.Authorization = `Basic ${encodedAuth}`;
   }
@@ -179,16 +209,6 @@ function normalizeUrlFromParsed(parsedUrl: URL): string {
   }
   result += `${parsedUrl.pathname}`;
   return result;
-}
-
-function createRatelimitError(): EthereumRpcError<unknown> {
-  return ethErrors.rpc.internal({ message: `Request is being rate limited.` });
-}
-
-function createTimeoutError(): EthereumRpcError<unknown> {
-  let msg = `Gateway timeout. The request took too long to process. `;
-  msg += `This can happen when querying logs over too wide a block range.`;
-  return ethErrors.rpc.internal({ message: msg });
 }
 
 function timeout(duration: number): Promise<NodeJS.Timeout> {

@@ -1,4 +1,3 @@
-import { PollingBlockTracker } from 'eth-block-tracker';
 import { createAsyncMiddleware, JsonRpcMiddleware } from 'json-rpc-engine';
 import {
   cacheIdentifierForPayload,
@@ -10,10 +9,10 @@ import {
   BlockCache,
   Cache,
   JsonRpcRequestToCache,
+  PollingBlockTracker,
 } from './utils/cache';
 
-// `<nil>` comes from https://github.com/ethereum/go-ethereum/issues/16925
-const emptyValues = [undefined, null, '\u003cnil\u003e'];
+const emptyValues = [undefined, null, ''];
 
 interface BlockCacheMiddlewareOptions {
   blockTracker?: PollingBlockTracker;
@@ -34,7 +33,7 @@ class BlockCacheStrategy {
     _payload: Payload,
     blockNumberHex: string,
   ): BlockCache {
-    const blockNumber: number = Number.parseInt(blockNumberHex, 16);
+    const blockNumber: number = parseBlockNumber(blockNumberHex);
     let blockCache: BlockCache = this.cache[blockNumber];
     // create new cache if necesary
     if (!blockCache) {
@@ -102,29 +101,12 @@ class BlockCacheStrategy {
     if (emptyValues.includes(result as any)) {
       return false;
     }
-    // check if transactions have block reference before caching
-    if (
-      payload.method &&
-      ['eth_getTransactionByHash', 'eth_getTransactionReceipt'].includes(
-        payload.method,
-      )
-    ) {
-      if (
-        !result ||
-        !result.blockHash ||
-        result.blockHash ===
-          '0x0000000000000000000000000000000000000000000000000000000000000000'
-      ) {
-        return false;
-      }
-    }
-    // otherwise true
     return true;
   }
 
   // removes all block caches with block number lower than `oldBlockHex`
   clearBefore(oldBlockHex: string): void {
-    const oldBlockNumber: number = Number.parseInt(oldBlockHex, 16);
+    const oldBlockNumber: number = parseBlockNumber(oldBlockHex);
     // clear old caches
     Object.keys(this.cache)
       .map(Number)
@@ -210,4 +192,14 @@ export function createBlockCacheMiddleware({
     }
     return undefined;
   });
+}
+
+function parseBlockNumber(blockNumber: string): number {
+  if (typeof blockNumber !== 'string') {
+    return 0;
+  }
+  if (blockNumber.startsWith('0x')) {
+    return Number.parseInt(blockNumber.slice(2), 16);
+  }
+  return Number.parseInt(blockNumber, 10);
 }

@@ -1,6 +1,6 @@
 {
-  "name": "eth-json-rpc-middleware",
-  "description": "Ethereum-related json-rpc-engine middleware.",
+  "name": "btce-json-rpc-middleware",
+  "description": "Bitcoin Efficient JSON-RPC middleware for json-rpc-engine.",
   "version": "7.0.1",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,12 +15,12 @@
     "test": "test"
   },
   "scripts": {
-    "build": "rm -rf ./dist && tsc --project .",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc --project .",
     "lint": "eslint . --ext ts,js,json",
     "lint:fix": "yarn lint --fix",
     "test:nobuild": "node test/index.js",
-    "test": "yarn build && yarn test:nobuild",
-    "prepublishOnly": "yarn build && yarn lint && yarn test:nobuild"
+    "test": "npm run build && npm run test:nobuild",
+    "prepublishOnly": "npm run build && npm run lint && npm run test:nobuild"
   },
   "license": "ISC",
   "files": [
@@ -30,41 +30,39 @@
     "@metamask/safe-event-emitter": "^2.0.0",
     "btoa": "^1.2.1",
     "clone": "^2.1.1",
-    "eth-rpc-errors": "^4.0.3",
-    "eth-sig-util": "^3.0.0",
     "json-rpc-engine": "^6.1.0",
     "json-stable-stringify": "^1.0.1",
-    "node-fetch": "^3.0.0",
+    "node-fetch": "^2.6.7",
     "pify": "^5.0.0"
   },
   "devDependencies": {
     "@metamask/eslint-config": "9.0.0",
     "@types/btoa": "1.2.3",
     "@types/clone": "2.1.1",
-    "@types/eth-sig-util": "2.1.1",
     "@types/json-stable-stringify": "1.0.33",
     "@types/node": "16.11.24",
+    "@types/node-fetch": "2.6.13",
     "@types/pify": "5.0.1",
     "@typescript-eslint/eslint-plugin": "5.11.0",
     "@typescript-eslint/parser": "5.11.0",
     "async": "3.2.3",
     "concat-stream": "2.0.0",
     "eslint": "8.9.0",
+    "eslint-config-prettier": "8.3.0",
     "eslint-plugin-import": "2.25.4",
     "eslint-plugin-json": "3.1.0",
     "eslint-plugin-node": "11.1.0",
-    "eth-block-tracker": "5.0.1",
-    "ethjs-query": "0.3.8",
-    "ganache-core": "2.13.2",
+    "eslint-plugin-prettier": "4.0.0",
+    "prettier": "2.5.1",
     "tape": "5.5.2",
     "typescript": "4.5.5"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MetaMask/eth-json-rpc-middleware.git"
+    "url": "git+https://github.com/Mentors4EDU/btce-json.git"
   },
   "bugs": {
-    "url": "https://github.com/MetaMask/eth-json-rpc-middleware/issues"
+    "url": "https://github.com/Mentors4EDU/btce-json/issues"
   },
-  "homepage": "https://github.com/MetaMask/eth-json-rpc-middleware#readme"
+  "homepage": "https://github.com/Mentors4EDU/btce-json#readme"
 }

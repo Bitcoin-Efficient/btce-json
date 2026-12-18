@@ -1,4 +1,3 @@
-import { PollingBlockTracker } from 'eth-block-tracker';
 import {
   createAsyncMiddleware,
   JsonRpcMiddleware,
@@ -10,6 +9,7 @@ import {
   Block,
   SafeEventEmitterProvider,
   blockTagParamIndex,
+  PollingBlockTracker,
 } from './utils/cache';
 
 interface BlockRefMiddlewareOptions {
@@ -59,6 +59,6 @@ export function createBlockRefMiddleware({
     // copy child response onto original response
     res.result = childRes.result;
     res.error = childRes.error;
-    return next();
+    return undefined;
   });
 }
