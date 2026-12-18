@@ -1,23 +1,29 @@
 module.exports = {
-  extends: [
-    '@metamask/eslint-config',
-    '@metamask/eslint-config/config/nodejs',
-  ],
-
+  env: {
+    node: true,
+    es6: true,
+  },
+  extends: ['eslint:recommended'],
   parserOptions: {
     ecmaVersion: 2017,
+    sourceType: 'script',
   },
-
-  plugins: [
-    'json',
-  ],
-
+  plugins: ['import', 'json', 'node'],
+  rules: {
+    'no-unused-vars': 'off',
+  },
   overrides: [
     {
       files: ['*.ts'],
-      extends: [
-        '@metamask/eslint-config/config/typescript',
-      ],
+      parser: '@typescript-eslint/parser',
+      plugins: ['@typescript-eslint'],
+      parserOptions: {
+        sourceType: 'module',
+        project: './tsconfig.json',
+      },
+      rules: {
+        'no-undef': 'off',
+      },
     },
     {
       files: [
@@ -27,9 +33,6 @@ module.exports = {
       parserOptions: {
         sourceType: 'script',
       },
-      extends: [
-        '@metamask/eslint-config/config/nodejs',
-      ],
     },
   ],
 

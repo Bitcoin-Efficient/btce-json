@@ -1,14 +1,11 @@
 const test = require('tape');
 const { JsonRpcEngine } = require('json-rpc-engine');
-const { PollingBlockTracker } = require('eth-block-tracker');
-const GanacheCore = require('ganache-core');
 const {
-  providerFromEngine,
   createInflightCacheMiddleware,
 } = require('../dist');
 
 test('inflight-cache - basic', (t) => {
-  const { engine } = createTestSetup();
+  const engine = new JsonRpcEngine();
 
   let hitCount = 0;
   let res1, res2;
@@ -56,18 +53,4 @@ test('inflight-cache - basic', (t) => {
   }
 });
 
-// util
 
-function createTestSetup() {
-  // raw data source
-  const dataProvider = GanacheCore.provider();
-  // create block tracker
-  const blockTracker = new PollingBlockTracker({
-    provider: dataProvider,
-    pollingInterval: 100,
-  });
-  // create higher level
-  const engine = new JsonRpcEngine();
-  const provider = providerFromEngine(engine);
-  return { engine, provider, dataProvider, blockTracker };
-}

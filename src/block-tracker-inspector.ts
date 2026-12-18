@@ -1,11 +1,10 @@
-import { PollingBlockTracker } from 'eth-block-tracker';
 import { createAsyncMiddleware, JsonRpcMiddleware } from 'json-rpc-engine';
 
-import { Block } from './utils/cache';
+import { Block, PollingBlockTracker } from './utils/cache';
 
 const futureBlockRefRequests: string[] = [
-  'eth_getTransactionByHash',
-  'eth_getTransactionReceipt',
+  'getrawtransaction',
+  'gettransaction',
 ];
 
 interface BlockTrackerInspectorMiddlewareOptions {
@@ -28,11 +27,10 @@ export function createBlockTrackerInspectorMiddleware({
     }
     if (typeof res.result.blockNumber === 'string') {
       // if number is higher, suggest block-tracker check for a new block
-      const blockNumber: number = Number.parseInt(res.result.blockNumber, 16);
+      const blockNumber: number = parseBlockNumber(res.result.blockNumber);
       // Typecast: If getCurrentBlock returns null, currentBlockNumber will be NaN, which is fine.
-      const currentBlockNumber: number = Number.parseInt(
-        blockTracker.getCurrentBlock() as any,
-        16,
+      const currentBlockNumber: number = parseBlockNumber(
+        blockTracker.getCurrentBlock() ?? '0',
       );
       if (blockNumber > currentBlockNumber) {
         await blockTracker.checkForLatestBlock();
@@ -40,4 +38,11 @@ export function createBlockTrackerInspectorMiddleware({
     }
     return undefined;
   });
+}
+
+function parseBlockNumber(blockNumber: string): number {
+  if (blockNumber.startsWith('0x')) {
+    return Number.parseInt(blockNumber.slice(2), 16);
+  }
+  return Number.parseInt(blockNumber, 10);
 }

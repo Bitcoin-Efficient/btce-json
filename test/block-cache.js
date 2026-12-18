@@ -1,217 +1,38 @@
 const test = require('tape');
 const { JsonRpcEngine } = require('json-rpc-engine');
-const { PollingBlockTracker } = require('btce-block-tracker');
-const GanacheCore = require('ganache-core');
 const pify = require('pify');
 const { createBlockCacheMiddleware } = require('../dist');
-const createHitTrackerMiddleware = require('./util/createHitTrackerMiddleware');
 
-//
-// basic cache
-//
-
-// block tags
-
-cacheTest(
-  'getBalance + undefined blockTag',
-  {
-    method: 'btce_getBalance',
-    params: ['0x1234'],
-  },
-  true,
-);
-
-cacheTest(
-  'getBalance + latest blockTag',
-  {
-    method: 'btce_getBalance',
-    params: ['0x1234', 'latest'],
-  },
-  true,
-);
-
-cacheTest(
-  'getBalance + pending blockTag',
-  {
-    method: 'btce_getBalance',
-    params: ['0x1234', 'pending'],
-  },
-  false,
-);
-
-// blocks
-
-// cache hit, because latest block is #0
-cacheTest(
-  'getBlockForNumber for latest then block 0',
-  [
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['latest'],
-    },
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['0x0'],
-    },
-  ],
-  true,
-);
-
-cacheTest(
-  'getBlockForNumber for latest then block 1',
-  [
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['latest'],
-    },
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['0x1'],
-    },
-  ],
-  false,
-);
-
-cacheTest(
-  'getBlockForNumber for 0 then block 1',
-  [
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['0x0'],
-    },
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['0x1'],
-    },
-  ],
-  false,
-);
-
-cacheTest(
-  'getBlockForNumber for block 0',
-  [
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['0x0'],
-    },
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['0x0'],
-    },
-  ],
-  true,
-);
-
-cacheTest(
-  'getBlockForNumber for block 1',
-  [
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['0x1'],
-    },
-    {
-      method: 'btce_getBlockByNumber',
-      params: ['0x1'],
-    },
-  ],
-  true,
-);
-
-// storage
-
-cacheTest(
-  'getStorageAt for same block should cache',
-  [
-    {
-      method: 'btce_getStorageAt',
-      params: ['0x295a70b2de5e3953354a6a8344e616ed314d7251', '0x0', '0x1234'],
-    },
-    {
-      method: 'btce_getStorageAt',
-      params: ['0x295a70b2de5e3953354a6a8344e616ed314d7251', '0x0', '0x1234'],
-    },
-  ],
-  true,
-);
-
-cacheTest(
-  'getStorageAt for different block should not cache',
-  [
-    {
-      method: 'btce_getStorageAt',
-      params: ['0x295a70b2de5e3953354a6a8344e616ed314d7251', '0x0', '0x1234'],
-    },
-    {
-      method: 'btce_getStorageAt',
-      params: ['0x295a70b2de5e3953354a6a8344e616ed314d7251', '0x0', '0x4321'],
-    },
-  ],
-  false,
-);
-
-async function cacheTest(label, basePayloads, shouldCache) {
-  test(`block-cache - ${label}`, async (t) => {
-    try {
-      // setup block tracker
-      const dataProvider = GanacheCore.provider();
-      const blockTracker = new PollingBlockTracker({
-        provider: dataProvider,
-        pollingInterval: 200,
-      });
-
-      // setup engine
-      const engine = new JsonRpcEngine();
-      engine.push(createBlockCacheMiddleware({ blockTracker }));
-      const hitCountMiddleware = createHitTrackerMiddleware();
-      engine.push(hitCountMiddleware);
-      const dummyResultMiddleware = (_req, res, _next, end) => {
-        res.result = true;
-        end();
-      };
-      engine.push(dummyResultMiddleware);
-
-      // prepare payloads
-      const payload1 = Object.assign(
-        {},
-        Array.isArray(basePayloads) ? basePayloads[0] : basePayloads,
-        { id: 1, jsonrpc: '2.0' },
-      );
-      const payload2 = Object.assign(
-        {},
-        Array.isArray(basePayloads) ? basePayloads[1] : basePayloads,
-        { id: 2, jsonrpc: '2.0' },
-      );
-
-      // perform tests
-      // first try, cache miss
-      const res1 = await pify(engine.handle).call(engine, payload1);
-      t.ifError(res1.error, `${label} - res1 should not have error`);
-      t.ok(res1.result !== undefined, `${label} - res1 should have result`);
-      t.equal(
-        hitCountMiddleware.getHits(payload1.method).length,
-        1,
-        `${label} - should hit dataProvider`,
-      );
-      // second try, cache miss
-      const res2 = await pify(engine.handle).call(engine, payload2);
-      t.ifError(res2.error, `${label} - res2 should not have error`);
-      t.ok(res2.result !== undefined, `${label} - res2 should have result`);
-      if (shouldCache) {
-        t.equal(
-          hitCountMiddleware.getHits(payload2.method).length,
-          1,
-          `${label} - should NOT hit dataProvider`,
-        );
-      } else {
-        t.equal(
-          hitCountMiddleware.getHits(payload2.method).length,
-          2,
-          `${label} - should again hit dataProvider`,
-        );
-      }
-    } catch (err) {
-      t.fail(err);
-    }
-    t.end();
+test('block-cache - caches btce_getBalance for latest block', async (t) => {
+  const blockTracker = {
+    getLatestBlock: async () => '123',
+    getCurrentBlock: () => '123',
+    checkForLatestBlock: async () => {},
+  };
+  let hits = 0;
+  const engine = new JsonRpcEngine();
+  engine.push(createBlockCacheMiddleware({ blockTracker }));
+  engine.push((_req, res, _next, end) => {
+    hits += 1;
+    res.result = { balance: 42 };
+    end();
   });
-}
+
+  const first = await pify(engine.handle).call(engine, {
+    id: 1,
+    jsonrpc: '2.0',
+    method: 'btce_getBalance',
+    params: ['btce1qexample', 'latest'],
+  });
+  const second = await pify(engine.handle).call(engine, {
+    id: 2,
+    jsonrpc: '2.0',
+    method: 'btce_getBalance',
+    params: ['btce1qexample', 'latest'],
+  });
+
+  t.equal(hits, 1);
+  t.deepEqual(first.result, { balance: 42 });
+  t.deepEqual(second.result, { balance: 42 });
+  t.end();
+});

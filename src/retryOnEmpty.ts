@@ -1,5 +1,4 @@
 import clone from 'clone';
-import { PollingBlockTracker } from 'eth-block-tracker';
 import {
   createAsyncMiddleware,
   JsonRpcMiddleware,
@@ -11,21 +10,18 @@ import {
   Block,
   blockTagParamIndex,
   SafeEventEmitterProvider,
+  PollingBlockTracker,
 } from './utils/cache';
 
 //
-// RetryOnEmptyMiddleware will retry any request with an empty response that has
-// a numbered block reference at or lower than the blockTracker's latest block.
-// Its useful for dealing with load-balanced ethereum JSON RPC
-// nodes that are not always in sync with each other.
+// RetryOnEmptyMiddleware retries numbered block requests that return no result
+// while the block tracker considers the block already available.
 //
 
 // empty values used to determine if a request should be retried
-// `<nil>` comes from https://github.com/ethereum/go-ethereum/issues/16925
 const emptyValues: (string | null | undefined)[] = [
   undefined,
   null,
-  '\u003cnil\u003e',
 ];
 
 interface RetryOnEmptyMiddlewareOptions {
@@ -65,16 +61,13 @@ export function createRetryOnEmptyMiddleware({
       return next();
     }
     // skip if block refernce is not a valid number
-    const blockRefNumber: number = Number.parseInt(blockRef.slice(2), 16);
+    const blockRefNumber: number = parseBlockNumber(blockRef);
     if (Number.isNaN(blockRefNumber)) {
       return next();
     }
     // lookup latest block
     const latestBlockNumberHex: string = await blockTracker.getLatestBlock();
-    const latestBlockNumber: number = Number.parseInt(
-      latestBlockNumberHex.slice(2),
-      16,
-    );
+    const latestBlockNumber: number = parseBlockNumber(latestBlockNumberHex);
     // skip if request block number is higher than current
     if (blockRefNumber > latestBlockNumber) {
       return next();
@@ -89,7 +82,7 @@ export function createRetryOnEmptyMiddleware({
           (provider as SafeEventEmitterProvider).sendAsync,
         ).call(provider, childRequest);
         // verify result
-        if (emptyValues.includes(attemptResponse as any)) {
+        if (emptyValues.includes(attemptResponse.result as any)) {
           throw new Error(
             `RetryOnEmptyMiddleware - empty response "${JSON.stringify(
               attemptResponse,
@@ -102,7 +95,7 @@ export function createRetryOnEmptyMiddleware({
     // copy child response onto original response
     res.result = childResponse.result;
     res.error = childResponse.error;
-    return next();
+    return undefined;
   });
 }
 
@@ -122,4 +115,11 @@ async function retry(
 
 function timeout(duration: number): Promise<NodeJS.Timeout> {
   return new Promise((resolve) => setTimeout(resolve, duration));
+}
+
+function parseBlockNumber(blockNumber: string): number {
+  if (blockNumber.startsWith('0x')) {
+    return Number.parseInt(blockNumber.slice(2), 16);
+  }
+  return Number.parseInt(blockNumber, 10);
 }

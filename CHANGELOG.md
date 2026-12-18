@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Bitcoin Efficient HTTP fetch support for the `8632` RPC endpoint.
+- Named-parameter forwarding for Bitcoin Efficient JSON-RPC requests.
+- Bitcoin Efficient wallet middleware handlers.
+
+### Changed
+
+- Replaced Ethereum RPC error handling with Bitcoin/Core-compatible JSON-RPC
+  error objects.
+- Updated package metadata and documentation from Ethereum to Bitcoin Efficient.
+
 ## [7.0.1] - 2021-03-26
 
 ### Fixed

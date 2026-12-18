@@ -1,9 +1,9 @@
 import { JsonRpcMiddleware, PendingJsonRpcResponse } from 'json-rpc-engine';
-import { Block, SafeEventEmitterProvider } from './utils/cache';
+import { Block, RpcParams, SafeEventEmitterProvider } from './utils/cache';
 
 export function providerAsMiddleware(
   provider: SafeEventEmitterProvider,
-): JsonRpcMiddleware<string[], Block> {
+): JsonRpcMiddleware<RpcParams, Block> {
   return (req, res, _next, end) => {
     // send request to provider
     provider.sendAsync(

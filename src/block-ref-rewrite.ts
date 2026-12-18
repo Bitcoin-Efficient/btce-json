@@ -1,6 +1,5 @@
-import { PollingBlockTracker } from 'eth-block-tracker';
 import { createAsyncMiddleware, JsonRpcMiddleware } from 'json-rpc-engine';
-import { blockTagParamIndex, Block } from './utils/cache';
+import { blockTagParamIndex, Block, PollingBlockTracker } from './utils/cache';
 
 interface BlockRefRewriteMiddlewareOptions {
   blockTracker?: PollingBlockTracker;

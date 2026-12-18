@@ -8,8 +8,8 @@ const { createFetchMiddleware, createFetchConfigFromReq } = require('../dist');
 
 test('fetch - basic', (t) => {
   const req = {
-    method: 'eth_getBlockByNumber',
-    params: ['0x482103', true],
+    method: 'getblock',
+    params: ['0000000000000000000000000000000000000000000000000000000000000000', 2],
   };
   const rpcUrl = 'http://www.xyz.io/rabbit:3456';
   const { fetchUrl, fetchParams } = createFetchConfigFromReq({ req, rpcUrl });
@@ -28,8 +28,8 @@ test('fetch - basic', (t) => {
 
 test('fetch - origin header', (t) => {
   const req = {
-    method: 'eth_getBlockByNumber',
-    params: ['0x482103', true],
+    method: 'getblock',
+    params: ['0000000000000000000000000000000000000000000000000000000000000000', 2],
     origin: 'happydapp.gov',
   };
   const reqSanitized = Object.assign({}, req);
@@ -58,8 +58,8 @@ test('fetch - origin header', (t) => {
 
 test('fetch - auth in url', (t) => {
   const req = {
-    method: 'eth_getBlockByNumber',
-    params: ['0x482103', true],
+    method: 'getblock',
+    params: ['0000000000000000000000000000000000000000000000000000000000000000', 2],
   };
 
   const rpcUrl = 'https://user:password@www.xyz.io:3456/rabbit';
@@ -85,8 +85,8 @@ test('fetch - server test', (t) => {
   const rpcUrl = 'http://localhost:3000/abc/xyz';
 
   const req = {
-    method: 'eth_getBalance',
-    params: ['0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2', 'latest'],
+    method: 'getbalance',
+    params: [],
   };
 
   const rpcRes = { id: 1 };

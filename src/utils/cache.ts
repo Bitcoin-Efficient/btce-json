@@ -2,13 +2,15 @@ import { JsonRpcRequest, PendingJsonRpcResponse } from 'json-rpc-engine';
 import stringify from 'json-stable-stringify';
 import SafeEventEmitter from '@metamask/safe-event-emitter';
 
-export type Payload = Partial<JsonRpcRequest<string[]>>;
+export type RpcParams = unknown[] | Record<string, unknown>;
 
-export interface JsonRpcRequestToCache extends JsonRpcRequest<string[]> {
+export type Payload = Partial<JsonRpcRequest<RpcParams>>;
+
+export interface JsonRpcRequestToCache extends JsonRpcRequest<RpcParams> {
   skipCache: boolean;
 }
 
-export type BlockData = string | string[];
+export type BlockData = unknown;
 
 export type Block = Record<string, BlockData>;
 
@@ -23,17 +25,23 @@ export type SendAsyncCallBack = (
 
 export interface SafeEventEmitterProvider extends SafeEventEmitter {
   sendAsync: (
-    req: JsonRpcRequest<string[]>,
+    req: JsonRpcRequest<RpcParams>,
     callback: SendAsyncCallBack
   ) => void;
-  send: (req: JsonRpcRequest<string[]>, callback: () => void) => void;
+  send: (req: JsonRpcRequest<RpcParams>, callback: () => void) => void;
+}
+
+export interface PollingBlockTracker {
+  getLatestBlock(): Promise<string>;
+  getCurrentBlock(): string | null;
+  checkForLatestBlock(): Promise<void>;
 }
 
 export function cacheIdentifierForPayload(
   payload: Payload,
   skipBlockRef?: boolean,
 ): string | null {
-  const simpleParams: string[] = skipBlockRef
+  const simpleParams: RpcParams = skipBlockRef
     ? paramsWithoutBlockTag(payload)
     : payload.params ?? [];
   if (canCache(payload)) {
@@ -47,7 +55,7 @@ export function canCache(payload: Payload): boolean {
 }
 
 export function blockTagForPayload(payload: Payload): string | undefined {
-  if (!payload.params) {
+  if (!payload.params || !Array.isArray(payload.params)) {
     return undefined;
   }
   const index: number | undefined = blockTagParamIndex(payload);
@@ -57,12 +65,16 @@ export function blockTagForPayload(payload: Payload): string | undefined {
     return undefined;
   }
 
-  return payload.params[index];
+  const blockTag = payload.params[index];
+  return typeof blockTag === 'string' ? blockTag : undefined;
 }
 
-export function paramsWithoutBlockTag(payload: Payload): string[] {
+export function paramsWithoutBlockTag(payload: Payload): RpcParams {
   if (!payload.params) {
     return [];
+  }
+  if (!Array.isArray(payload.params)) {
+    return payload.params;
   }
   const index: number | undefined = blockTagParamIndex(payload);
 
@@ -71,7 +83,7 @@ export function paramsWithoutBlockTag(payload: Payload): string[] {
     return payload.params;
   }
 
-  // eth_getBlockByNumber has the block tag first, then the optional includeTx? param
+  // Legacy BTCE block-name methods keep the block tag in the first position.
   if (payload.method === 'btce_getBlockByNumber') {
     return payload.params.slice(1);
   }
@@ -103,6 +115,11 @@ export function cacheTypeForPayload(payload: Payload): string {
     // cache permanently
     case 'web3_clientVersion':
     case 'web3_sha3':
+    case 'getblock':
+    case 'getblockheader':
+    case 'getrawtransaction':
+    case 'gettxoutproof':
+    case 'getdescriptorinfo':
     case 'btce_protocolVersion':
     case 'btce_getBlockTransactionCountByHash':
     case 'btce_getUncleCountByBlockHash':
@@ -121,6 +138,7 @@ export function cacheTypeForPayload(payload: Payload): string {
       return 'perma';
 
     // cache until fork
+    case 'getblockhash':
     case 'btce_getBlockByNumber':
     case 'btce_getBlockTransactionCountByNumber':
     case 'btce_getUncleCountByBlockNumber':
@@ -130,6 +148,14 @@ export function cacheTypeForPayload(payload: Payload): string {
       return 'fork';
 
     // cache for block
+    case 'getblockchaininfo':
+    case 'getblockcount':
+    case 'getblockstats':
+    case 'getchaintips':
+    case 'getchaintxstats':
+    case 'gettxout':
+    case 'gettxoutsetinfo':
+    case 'getnetworkhashps':
     case 'btce_gasPrice':
     case 'btce_blockNumber':
     case 'btce_getBalance':
