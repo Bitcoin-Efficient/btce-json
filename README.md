@@ -6,8 +6,9 @@ It forwards Bitcoin Core-compatible RPC methods to a
 `bitcoin-efficientd` HTTP endpoint and preserves named parameters and
 Bitcoin-style JSON-RPC error objects.
 
-This package is a private fork of the former Ethereum-oriented middleware.
-It no longer exposes Ethereum RPC method names as first-class APIs.
+This package adapts the former Ethereum-oriented middleware for Bitcoin
+Efficient JSON-RPC use. It does not expose Ethereum RPC method names as
+first-class APIs.
 
 ## HTTP transport
 

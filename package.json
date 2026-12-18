@@ -59,10 +59,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Mentors4EDU/btce-json.git"
+    "url": "git+https://github.com/Bitcoin-Efficient/btce-json.git"
   },
   "bugs": {
-    "url": "https://github.com/Mentors4EDU/btce-json/issues"
+    "url": "https://github.com/Bitcoin-Efficient/btce-json/issues"
   },
-  "homepage": "https://github.com/Mentors4EDU/btce-json#readme"
+  "homepage": "https://github.com/Bitcoin-Efficient/btce-json#readme"
 }
