@@ -114,8 +114,9 @@ export function createFetchMiddleware({
 function createHttpError(status: number, body: string): RpcError {
   switch (status) {
     case 401:
-    case 403:
       return { code: -32600, message: 'BTCE RPC authentication failed', data: body };
+    case 403:
+      return { code: -32601, message: 'BTCE RPC method not allowed', data: body };
     case 405:
       return { code: -32601, message: 'BTCE RPC method not found', data: body };
     case 429:
@@ -207,7 +208,9 @@ function normalizeUrlFromParsed(parsedUrl: URL): string {
   if (parsedUrl.port) {
     result += `:${parsedUrl.port}`;
   }
-  result += `${parsedUrl.pathname}`;
+  if (parsedUrl.pathname && parsedUrl.pathname !== '/') {
+    result += `${parsedUrl.pathname}`;
+  }
   return result;
 }
 

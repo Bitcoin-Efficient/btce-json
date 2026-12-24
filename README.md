@@ -31,6 +31,37 @@ const response = await engine.handle({
 });
 ```
 
+## Public HTTPS RPC
+
+The public read-only Bitcoin Efficient RPC endpoint is:
+
+```text
+https://rpc.bitcoinefficient.com
+```
+
+GitHub applications can connect directly without embedding a node credential:
+
+```ts
+const engine = new JsonRpcEngine();
+engine.push(createFetchMiddleware({
+  rpcUrl: 'https://rpc.bitcoinefficient.com',
+}));
+
+const blockInfo = await engine.handle({
+  id: 1,
+  jsonrpc: '2.0',
+  method: 'getblockchaininfo',
+  params: [],
+});
+```
+
+The public endpoint uses TLS and exposes an allowlist of read-only RPC methods
+such as `getblockchaininfo`, `getblockcount`, `getblockhash`,
+`getblockheader`, `getblock`, `getchaintips`, `getmempoolinfo`,
+`getrawmempool`, `gettxout`, `gettxoutproof`, `gettxoutsetinfo`,
+`getnetworkinfo`, and `getpeerinfo`. Wallet, send, signing, mining, and
+transaction-submission methods are not exposed publicly.
+
 The node's mainnet RPC port is `8632`. Do not expose RPC over the public
 Internet. The default Bitcoin Efficient configuration also supports a cookie
 authentication file. For browser or application use, prefer an authenticated

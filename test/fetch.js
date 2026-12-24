@@ -4,7 +4,11 @@ const test = require('tape');
 const concat = require('concat-stream');
 const series = require('async/series');
 const btoa = require('btoa');
-const { createFetchMiddleware, createFetchConfigFromReq } = require('../dist');
+const {
+  createFetchMiddleware,
+  createFetchConfigFromReq,
+  parseResponse,
+} = require('../dist');
 
 test('fetch - basic', (t) => {
   const req = {
@@ -78,6 +82,34 @@ test('fetch - auth in url', (t) => {
     },
     body: JSON.stringify(req),
   });
+  t.end();
+});
+
+test('fetch - public HTTPS endpoint config', (t) => {
+  const req = {
+    method: 'getblockchaininfo',
+    params: [],
+  };
+  const rpcUrl = 'https://rpc.bitcoinefficient.com';
+  const { fetchUrl, fetchParams } = createFetchConfigFromReq({ req, rpcUrl });
+
+  t.equals(fetchUrl, rpcUrl);
+  t.deepEquals(fetchParams, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(req),
+  });
+  t.end();
+});
+
+test('fetch - forbidden public RPC method is method-not-allowed', (t) => {
+  const res = {};
+  parseResponse({ status: 403 }, {}, res);
+  t.equal(res.error.code, -32601);
+  t.equal(res.error.message, 'BTCE RPC method not allowed');
   t.end();
 });
 
