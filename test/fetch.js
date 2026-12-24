@@ -113,6 +113,14 @@ test('fetch - forbidden public RPC method is method-not-allowed', (t) => {
   t.end();
 });
 
+test('fetch - public RPC rate limit is retryable', (t) => {
+  const res = {};
+  parseResponse({ status: 429 }, {}, res);
+  t.equal(res.error.code, -32005);
+  t.equal(res.error.message, 'BTCE RPC rate limit exceeded');
+  t.end();
+});
+
 test('fetch - server test', (t) => {
   const rpcUrl = 'http://localhost:3000/abc/xyz';
 
