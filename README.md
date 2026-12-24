@@ -62,6 +62,10 @@ such as `getblockchaininfo`, `getblockcount`, `getblockhash`,
 `getnetworkinfo`, and `getpeerinfo`. Wallet, send, signing, mining, and
 transaction-submission methods are not exposed publicly.
 
+The public proxy limits each IP address to 10 requests per second with a
+20-request burst and at most 10 concurrent RPC connections. Excess requests
+return HTTP `429`.
+
 The node's mainnet RPC port is `8632`. Keep the daemon listening on loopback
 and use TLS plus an RPC method allowlist for public access. The default Bitcoin
 Efficient configuration also supports a cookie authentication file. For browser
