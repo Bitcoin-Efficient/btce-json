@@ -62,10 +62,11 @@ such as `getblockchaininfo`, `getblockcount`, `getblockhash`,
 `getnetworkinfo`, and `getpeerinfo`. Wallet, send, signing, mining, and
 transaction-submission methods are not exposed publicly.
 
-The node's mainnet RPC port is `8632`. Do not expose RPC over the public
-Internet. The default Bitcoin Efficient configuration also supports a cookie
-authentication file. For browser or application use, prefer an authenticated
-local service or a private network protected by a transport proxy.
+The node's mainnet RPC port is `8632`. Keep the daemon listening on loopback
+and use TLS plus an RPC method allowlist for public access. The default Bitcoin
+Efficient configuration also supports a cookie authentication file. For browser
+or application use, prefer the public read-only HTTPS endpoint or an
+authenticated local/private transport.
 
 Basic authentication can be supplied either through `username` and `password`,
 or in the URL:
