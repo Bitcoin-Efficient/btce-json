@@ -4,6 +4,7 @@ export * from './block-ref';
 export * from './block-tracker-inspector';
 export * from './fetch';
 export * from './inflight-cache';
+export * from './mining';
 export * from './providerAsMiddleware';
 export * from './providerFromEngine';
 export * from './providerFromMiddleware';
