@@ -107,6 +107,13 @@ Supported methods include `getnewaddress`, `getaddressesbylabel`,
 `signrawtransactionwithwallet`, `fundrawtransaction`,
 `walletcreatefundedpsbt`, and `walletprocesspsbt`.
 
+## Mining middleware
+
+`createMiningMiddleware` exposes authenticated, local-node mining handlers.
+It supports `getblocktemplate`, `validateaddress`, and `submitblock`.
+The public HTTPS RPC endpoint remains read-only and must not grant these
+methods.
+
 ## Running tests
 
 ```bash
